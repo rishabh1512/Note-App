@@ -1,56 +1,127 @@
-# Welcome to your Expo app 👋
+# Note App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A cross-platform notes app built with **Expo** and **React Native**. Create, view, edit, and delete notes stored locally on the device. Search your notes, tag them, and switch between light and dark themes.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Home** — Responsive grid of note cards (2–4 columns by screen width)
+- **Search** — Filter notes by title on the home screen
+- **Create / edit** — Forms with validation (title, content, tags)
+- **Detail** — View a single note with metadata and tags
+- **Delete** — Remove notes from the list with automatic refresh
+- **Tags** — Multi-select tags (`Work`, `Personal`), up to 3 per note
+- **Theme** — Light/dark mode toggle (palette in `src/utils/colors.ts`)
 
-   ```bash
-   npm install
-   ```
+## Tech stack
 
-2. Start the app
+| Layer | Tools |
+|--------|--------|
+| Framework | [Expo](https://expo.dev) ~56, [Expo Router](https://docs.expo.dev/router/introduction/) |
+| UI | React Native, React 19 |
+| Forms | [react-hook-form](https://react-hook-form.com/), [Zod](https://zod.dev/) |
+| Storage | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (`notes.db`) |
+| IDs | [expo-crypto](https://docs.expo.dev/versions/latest/sdk/crypto/) (`randomUUID`) |
+| Other | `date-fns`, `react-native-input-select`, `react-native-svg` |
 
-   ```bash
-   npx expo start
-   ```
+## Requirements
 
-In the output, you'll find options to open the app in a
+- Node.js 18+
+- npm (or yarn/pnpm)
+- [Expo Go](https://expo.dev/go) on a physical device, or Android Studio / Xcode for emulators
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+> **Expo Go:** Use an Expo Go build that matches your project SDK. If you see an SDK mismatch, update Expo Go or align dependencies with `npx expo install --fix`.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Getting started
 
-## Get a fresh project
-
-When you're ready, run:
+From the `note-app` directory:
 
 ```bash
-npm run reset-project
+npm install
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then press:
 
-### Other setup steps
+- `a` — Android emulator or device
+- `i` — iOS simulator (macOS only)
+- Scan the QR code — Expo Go on a physical device
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm start` | Start the Expo dev server |
+| `npm run android` | Start and open on Android |
+| `npm run ios` | Start and open on iOS |
+| `npm run web` | Run in the browser |
+| `npm run lint` | Run ESLint via Expo |
+
+## Routes
+
+File-based routing lives under `src/app/`:
+
+| Route | Screen |
+|-------|--------|
+| `/` | Home (note list) |
+| `/create` | Create note |
+| `/[id]` | Note detail |
+| `/edit/[id]` | Edit note |
+
+## Project structure
+
+```
+note-app/
+├── src/
+│   ├── app/              # Expo Router screens
+│   ├── components/
+│   │   ├── home/         # List, cards, search, header
+│   │   ├── create/       # Create flow
+│   │   ├── edit/         # Edit flow
+│   │   ├── details/      # Detail view
+│   │   └── common/       # Forms, icons, headers
+│   ├── context/          # ThemeProvider (light/dark)
+│   ├── hooks/            # useGetNotes, useGetNote, useDeleteNote
+│   ├── repo/             # SQLite access (NoteRepository)
+│   ├── services/         # NotesService (business logic)
+│   └── utils/            # Color palette (getColors)
+├── assets/               # Images and icons
+└── app.json              # Expo config
+```
+
+Path alias: `@/*` → `src/*` (see `tsconfig.json`).
+
+## Data model
+
+Notes are stored in SQLite table `notes`:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | TEXT | UUID (primary key) |
+| `title` | TEXT | Note title |
+| `content` | TEXT | Note body |
+| `date` | TEXT | ISO timestamp (updated on save) |
+| `tag` | TEXT | JSON-serialized string array |
+
+Flow: **UI → hooks → `NotesService` → `NoteRepository` → SQLite**.
+
+## Theming
+
+- `ThemeContext` — `isDarkMode` and `toggleTheme` (header icon)
+- `getColors(isDarkMode)` in `src/utils/colors.ts` — semantic tokens (`background`, `text`, `primary`, etc.)
+- Components apply colors via `useTheme()` + `getColors()` or themed form styles
+
+## Forms
+
+Shared form building blocks under `src/components/common/form/`:
+
+- `BaseForm` — react-hook-form + Zod resolver
+- `Input`, `Textarea`, `Select` — controlled fields with validation messages
+- `SubmitBtn` — themed submit button
+
+Create and edit screens reuse the same field components with different schemas and submit handlers.
 
 ## Learn more
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Expo documentation](https://docs.expo.dev/)
+- [Expo Router](https://docs.expo.dev/router/introduction/)
+- [Expo SQLite](https://docs.expo.dev/versions/latest/sdk/sqlite/)
